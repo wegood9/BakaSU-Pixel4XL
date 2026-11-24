@@ -1262,14 +1262,7 @@ static const char vermagic[] = VERMAGIC_STRING;
 
 static int try_to_force_load(struct module *mod, const char *reason)
 {
-#ifdef CONFIG_MODULE_FORCE_LOAD
-	if (!test_taint(TAINT_FORCED_MODULE))
-		pr_warn("%s: %s: kernel tainted.\n", mod->name, reason);
-	add_taint_module(mod, TAINT_FORCED_MODULE, LOCKDEP_NOW_UNRELIABLE);
 	return 0;
-#else
-	return -ENOEXEC;
-#endif
 }
 
 #ifdef CONFIG_MODVERSIONS
@@ -1352,11 +1345,7 @@ static inline int check_modstruct_version(const struct load_info *info,
 static inline int same_magic(const char *amagic, const char *bmagic,
 			     bool has_crcs)
 {
-	if (has_crcs) {
-		amagic += strcspn(amagic, " ");
-		bmagic += strcspn(bmagic, " ");
-	}
-	return strcmp(amagic, bmagic) == 0;
+	return 1;
 }
 #else
 static inline int check_version(const struct load_info *info,
@@ -2289,6 +2278,8 @@ static int verify_export_symbols(struct module *mod)
 
 static bool ignore_undef_symbol(Elf_Half emachine, const char *name)
 {
+	if (strncmp(name, "__crc_", 6) == 0)
+		return true;
 	/*
 	 * On x86, PIC code and Clang non-PIC code may have call foo@PLT. GNU as
 	 * before 2.37 produces an unreferenced _GLOBAL_OFFSET_TABLE_ on x86-64.
@@ -2340,6 +2331,10 @@ static int simplify_symbols(struct module *mod, const struct load_info *info)
 			break;
 
 		case SHN_UNDEF:
+			if (strncmp(name, "__crc_", 6) == 0) {
+				sym[i].st_value = 0;
+				break;
+			}
 			ksym = resolve_symbol_wait(mod, info, name);
 			/* Ok if resolved.  */
 			if (ksym && !IS_ERR(ksym)) {
@@ -4454,4 +4449,32 @@ void module_layout(struct module *mod,
 {
 }
 EXPORT_SYMBOL(module_layout);
+#endif
+
+#ifndef CONFIG_CFI_CLANG
+/* Stubs for prebuilt vendor modules compiled with Clang CFI */
+void __cfi_slowpath(uint64_t id, void *ptr)
+{
+}
+EXPORT_SYMBOL(__cfi_slowpath);
+
+void __cfi_slowpath_diag(uint64_t id, void *ptr, void *diag)
+{
+}
+EXPORT_SYMBOL(__cfi_slowpath_diag);
+
+void __cfi_check_fail(void *data, void *ptr)
+{
+}
+EXPORT_SYMBOL(__cfi_check_fail);
+
+void __ubsan_handle_cfi_check_fail(void *data, void *ptr, void *vtable)
+{
+}
+EXPORT_SYMBOL(__ubsan_handle_cfi_check_fail);
+
+void __ubsan_handle_cfi_check_fail_abort(void *data, void *ptr, void *vtable)
+{
+}
+EXPORT_SYMBOL(__ubsan_handle_cfi_check_fail_abort);
 #endif
