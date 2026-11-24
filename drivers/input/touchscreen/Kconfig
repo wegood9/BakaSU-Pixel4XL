@@ -1330,3 +1330,4 @@ config TOUCHSCREEN_RAYDIUM_CHIPSET
 	  If unsure, say N.
 
 endif
+source "drivers/input/touchscreen/ftm5/Kconfig"
