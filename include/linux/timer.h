@@ -21,9 +21,8 @@ struct timer_list {
 	unsigned long		data;
 	u32			flags;
 
-#ifdef CONFIG_CFI_CLANG
+	/* Keep __function slot so timer_list/delayed_work match CFI-built modules */
 	void			(*__function)(struct timer_list *);
-#endif
 #ifdef CONFIG_LOCKDEP
 	struct lockdep_map	lockdep_map;
 #endif

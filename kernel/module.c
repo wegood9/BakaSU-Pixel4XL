@@ -1526,11 +1526,23 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
 	gattr = &sect_attrs->grp.attrs[0];
 	for (i = 0; i < info->hdr->e_shnum; i++) {
 		Elf_Shdr *sec = &info->sechdrs[i];
+		const char *sec_name;
+		unsigned int j;
+		bool dup = false;
+
 		if (sect_empty(sec))
 			continue;
+		sec_name = info->secstrings + sec->sh_name;
+		for (j = 0; j < sect_attrs->nsections; j++) {
+			if (!strcmp(sect_attrs->attrs[j].name, sec_name)) {
+				dup = true;
+				break;
+			}
+		}
+		if (dup)
+			continue;
 		sattr->address = sec->sh_addr;
-		sattr->name = kstrdup(info->secstrings + sec->sh_name,
-					GFP_KERNEL);
+		sattr->name = kstrdup(sec_name, GFP_KERNEL);
 		if (sattr->name == NULL)
 			goto out;
 		sect_attrs->nsections++;
