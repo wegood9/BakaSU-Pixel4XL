@@ -1479,6 +1479,51 @@ static void susfs_run_extra_works(struct work_struct *work) {
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
 }
 
+
+/* BakaSU v1.0.0 / SuSFS v2.4.0 compatibility stubs for SuSFS v2.3.0 kernel side.
+ * Userspace structs pre-initialize err to ERR_CMD_NOT_SUPPORTED, so leaving
+ * user_info untouched reports unsupported cleanly.
+ */
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+void susfs_set_sus_path_uid_filter(void __user **user_info)
+{
+	(void)user_info;
+	SUSFS_LOGI("CMD_SUSFS_SET_SUS_PATH_UID_FILTER is not supported in SuSFS v2.3.0\n");
+}
+
+void susfs_parse_sus_path_app_strings(void)
+{
+}
+#endif
+
+#ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+void susfs_set_priority_uid_filter(void __user **user_info)
+{
+	(void)user_info;
+	SUSFS_LOGI("CMD_SUSFS_SET_PRIORITY_UID_FILTER is not supported in SuSFS v2.3.0\n");
+}
+
+void susfs_parse_priority_app_strings(void)
+{
+}
+#endif
+
+int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 c_type, u32 orig_avd_allowed)
+{
+	(void)s_type;
+	(void)t_type;
+	(void)c_type;
+	(void)orig_avd_allowed;
+	return 0;
+}
+
+int susfs_add_sus_type(const char *secctx, u32 type_value)
+{
+	(void)secctx;
+	(void)type_value;
+	return 0;
+}
+
 /* susfs_init */
 void susfs_init(void) {\
 	SUSFS_LOGI("Initializing susfs_extra_works\n");
